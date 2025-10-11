@@ -308,7 +308,13 @@ require('lazy').setup({
   -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
   'tpope/vim-sleuth', -- Detect tabstop and shiftwidth automatically
   -- Soham's added plugins
-  -- { 'github/copilot.vim' },
+  -- {
+  --   'github/copilot.vim',
+  --   config = function()
+  --     vim.g.copilot_no_tab_map = true
+  --     vim.keymap.set('i', '<C-y>', 'copilot#Accept("\\<CR>")', { expr = true, silent = true, script = true })
+  --   end,
+  -- },
   {
     'pmizio/typescript-tools.nvim',
     dependencies = { 'nvim-lua/plenary.nvim', 'neovim/nvim-lspconfig' },
@@ -911,7 +917,14 @@ require('lazy').setup({
       },
       keymap = {
         preset = 'default',
-        ['<Tab>'] = { 'snippet_forward', 'select_and_accept' },
+        ['<C-y>'] = false,
+        ['<Tab>'] = {
+          'snippet_forward',
+          -- function() -- sidekick next edit suggestion
+          --   return require('sidekick').nes_jump_or_apply()
+          -- end,
+          'select_and_accept',
+        },
         ['<S-Tab>'] = { 'snippet_backward' },
         ['<C-n>'] = { 'select_next' }, -- Ctrl-n for next item
         ['<C-p>'] = { 'select_prev' }, -- Ctrl-p for previous item
@@ -1320,6 +1333,103 @@ require('lazy').setup({
       vim.keymap.set('n', 'gGd', ':Gvdiffsplit<CR>', { noremap = true, silent = true })
     end,
   },
+
+  --   {
+  --     'folke/sidekick.nvim',
+  --     opts = {
+  --       -- add any options here
+  --       cli = {
+  --         mux = {
+  --           -- backend = 'tmux',
+  --           enabled = false,
+  --         },
+  --       },
+  --     },
+  --     keys = {
+  --       {
+  --         '<c-y>',
+  --         function()
+  --           -- if there is a next edit, jump to it, otherwise apply it if any
+  -- if not require('sidekick').nes_jump_or_apply() then
+  --             return '<c-y>' -- fallback to normal keybinding
+  --           end
+  --         end,
+  --         mode = 'n',
+  --         expr = true,
+  --         desc = 'Goto/Apply Next Edit Suggestion',
+  --       },
+  --       {
+  --         '<c-.>',
+  --         function()
+  --           require('sidekick.cli').toggle()
+  --         end,
+  --         desc = 'Sidekick Toggle',
+  --         mode = { 'n', 't', 'i', 'x' },
+  --       },
+  --       {
+  --         '<leader>aa',
+  --         function()
+  --           require('sidekick.cli').toggle()
+  --         end,
+  --         desc = 'Sidekick Toggle CLI',
+  --       },
+  --       {
+  --         '<leader>as',
+  --         function()
+  --           require('sidekick.cli').select()
+  --         end,
+  --         -- Or to select only installed tools:
+  --         -- require("sidekick.cli").select({ filter = { installed = true } })
+  --         desc = 'Select CLI',
+  --       },
+  --       {
+  --         '<leader>ad',
+  --         function()
+  --           require('sidekick.cli').close()
+  --         end,
+  --         desc = 'Detach a CLI Session',
+  --       },
+  --       {
+  --         '<leader>at',
+  --         function()
+  --           require('sidekick.cli').send { msg = '{this}' }
+  --         end,
+  --         mode = { 'x', 'n' },
+  --         desc = 'Send This',
+  --       },
+  --       {
+  --         '<leader>af',
+  --         function()
+  --           require('sidekick.cli').send { msg = '{file}' }
+  --         end,
+  --         desc = 'Send File',
+  --       },
+  --       {
+  --         '<leader>av',
+  --         function()
+  --           require('sidekick.cli').send { msg = '{selection}' }
+  --         end,
+  --         mode = { 'x' },
+  --         desc = 'Send Visual Selection',
+  --       },
+  --       {
+  --         '<leader>ap',
+  --         function()
+  --           require('sidekick.cli').prompt()
+  --         end,
+  --         mode = { 'n', 'x' },
+  --         desc = 'Sidekick Select Prompt',
+  --       },
+  --       -- Example of a keybinding to open Claude directly
+  --       {
+  --         '<leader>ac',
+  --         function()
+  --           require('sidekick.cli').toggle { name = 'claude', focus = true }
+  --         end,
+  --         desc = 'Sidekick Toggle Claude',
+  --       },
+  --     },
+  --   },
 }, {
   ui = {
     -- If you have a Nerd Font, set icons to an empty table which will use the
