@@ -308,13 +308,13 @@ require('lazy').setup({
   -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
   'tpope/vim-sleuth', -- Detect tabstop and shiftwidth automatically
   -- Soham's added plugins
-  -- {
-  --   'github/copilot.vim',
-  --   config = function()
-  --     vim.g.copilot_no_tab_map = true
-  --     vim.keymap.set('i', '<C-y>', 'copilot#Accept("\\<CR>")', { expr = true, silent = true, script = true })
-  --   end,
-  -- },
+  {
+    'github/copilot.vim',
+    config = function()
+      vim.g.copilot_no_tab_map = true
+      vim.keymap.set('i', '<C-y>', 'copilot#Accept("\\<CR>")', { expr = true, silent = true, script = true, replace_keycodes = false })
+    end,
+  },
   {
     'pmizio/typescript-tools.nvim',
     dependencies = { 'nvim-lua/plenary.nvim', 'neovim/nvim-lspconfig' },
@@ -450,12 +450,21 @@ require('lazy').setup({
           ['ui-select'] = {
             require('telescope.themes').get_dropdown(),
           },
+          media = {
+            backend = 'chafa',
+            flags = {
+              chafa = { format = 'sixel' },
+            },
+            -- Fix: Use standard Windows cache path instead of /tmp/media
+            cache_path = vim.fn.stdpath 'cache' .. '\\media',
+          },
         },
       }
 
       -- Enable telescope extensions, if they are installed
       pcall(require('telescope').load_extension, 'fzf')
       pcall(require('telescope').load_extension, 'ui-select')
+      pcall(require('telescope').load_extension, 'media')
 
       -- See `:help telescope.builtin`
       local builtin = require 'telescope.builtin'
@@ -749,6 +758,7 @@ require('lazy').setup({
       formatters_by_ft = {
         lua = { 'stylua' },
         go = { 'gofumpt' },
+        rust = { 'rustfmt' },
         -- Conform can also run multiple formatters sequentially
         python = { 'ruff_format', 'ruff_organize_imports' },
         sh = { 'shfmt' },
@@ -924,6 +934,7 @@ require('lazy').setup({
           --   return require('sidekick').nes_jump_or_apply()
           -- end,
           'select_and_accept',
+          'fallback',
         },
         ['<S-Tab>'] = { 'snippet_backward' },
         ['<C-n>'] = { 'select_next' }, -- Ctrl-n for next item
@@ -1430,6 +1441,8 @@ require('lazy').setup({
   --       },
   --     },
   --   },
+  --
+  { 'dharmx/telescope-media.nvim' },
 }, {
   ui = {
     -- If you have a Nerd Font, set icons to an empty table which will use the
