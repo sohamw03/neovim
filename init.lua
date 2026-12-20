@@ -393,7 +393,6 @@ require('lazy').setup({
   { -- Fuzzy Finder (files, lsp, etc)
     'nvim-telescope/telescope.nvim',
     event = 'VimEnter',
-    branch = '0.1.x',
     dependencies = {
       'nvim-lua/plenary.nvim',
       { -- If encountering errors, see telescope-fzf-native README for install instructions
@@ -1031,25 +1030,41 @@ require('lazy').setup({
 
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    lazy = false,
     build = ':TSUpdate',
     config = function()
       -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-
-      ---@diagnostic disable-next-line: missing-fields
-      require('nvim-treesitter.configs').setup {
-        ensure_installed = { 'python', 'bash', 'html', 'lua', 'markdown', 'javascript', 'typescript', 'go' },
-        -- Autoinstall languages that are not installed
-        auto_install = true,
-        highlight = { enable = true, additional_vim_regex_highlighting = false },
-        indent = { enable = true },
+      -- New `main`-branch API (Neovim 0.12+): no `configs`, no
+      -- `ensure_installed` / `highlight` / `indent` tables here.
+      -- Install parsers async (no-op if already installed).
+      require('nvim-treesitter').install {
+        'python',
+        'bash',
+        'html',
+        'lua',
+        'markdown',
+        'markdown_inline',
+        'javascript',
+        'typescript',
+        'go',
       }
-
+    end,
+    init = function()
+      -- Enable treesitter highlighting (Neovim core) + treesitter indent.
       -- There are additional nvim-treesitter modules that you can use to interact
       -- with nvim-treesitter. You should go explore a few and see what interests you:
       --
       --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
       --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
       --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+      vim.api.nvim_create_autocmd('FileType', {
+        callback = function()
+          -- Enable treesitter highlighting, disable regex syntax
+          pcall(vim.treesitter.start)
+          -- Enable treesitter-based indentation (experimental)
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end,
+      })
     end,
   },
 
